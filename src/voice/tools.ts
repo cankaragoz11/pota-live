@@ -24,9 +24,11 @@ import {
   type TeamRef,
   periodsOf,
   periodWords,
+  versusWord,
 } from '../domain';
-import { todayKey } from '../pota/lib/time';
+import { todayKey, weekdayName } from '../pota/lib/time';
 import { isFavoriteTeam, readFavorites, toggleFavoriteTeam } from '../favorites';
+import { goodGame } from '../goodGame';
 import { gameStory } from './story';
 import type { ModelContext, ModelContextTool } from './webmcp';
 
@@ -309,6 +311,48 @@ function summaryTool(get: Getter): ModelContextTool {
         // The score from the list is still a useful answer.
         return { summary: `${spokenGame(g)} The details did not load.`, game: gameFacts(g) };
       }
+    },
+  };
+}
+
+function goodGamesTool(get: Getter): ModelContextTool {
+  return {
+    name: 'good_games',
+    description:
+      'Which recent finished games are worth watching in full, best first, without giving away the result. Use for "which game should I watch", "any good games last night". Never add scores or winners unless the wearer asks for them.',
+    annotations: { readOnlyHint: true },
+    inputSchema: {
+      type: 'object',
+      properties: { league: { type: 'string', description: `One of: ${LEAGUE_HINT}.` } },
+    },
+    execute: async (input) => {
+      const app = get();
+      const league = leagueOf(input.league);
+      if (league === undefined) return badLeague(input.league);
+      const off = switchedOff(league);
+      if (off) return off;
+      const seen = new Set<string>();
+      const finals = [...app.games, ...(app.results ?? [])].filter(
+        (g) => g.status === 'final' && (!league || g.leagueId === league) && !seen.has(gameKey(g)) && !!seen.add(gameKey(g)),
+      );
+      const where = league ? ` in the ${leagueName(league)}` : '';
+      if (finals.length === 0)
+        return app.results ? { summary: `No finished games${where} in the last two days.`, games: [] } : problem('The results are still loading.', 'Try again in a moment.');
+      const good = finals
+        .filter((g) => goodGame(g) > 0)
+        .sort((a, b) => goodGame(b) - goodGame(a) || new Date(b.start).getTime() - new Date(a.start).getTime());
+      const said = (g: Game) => {
+        const [x, y] = sidesOf(g);
+        return `${clubName(g[x].team)} ${versusWord(g)} ${clubName(g[y].team)}`;
+      };
+      if (good.length === 0) return { summary: finals.length === 1 ? `The only finished game${where} was one-sided.` : `None of the ${finals.length} finished games${where} stands out.`, games: [] };
+      const top = good.slice(0, 3);
+      return {
+        summary: `Worth watching: ${top.map(said).join(', then ')}. No scores given away.`,
+        // No scores here on purpose: what is not in the answer cannot slip out.
+        games: top.map((g) => ({ id: gameKey(g), league: leagueName(g.leagueId), day: weekdayName(new Date(g.start)), teams: said(g) })),
+        more: good.length - top.length,
+      };
     },
   };
 }
@@ -615,6 +659,6 @@ async function safeRegister(ctx: ModelContext, tool: ModelContextTool, signal: A
 
 /** Registers every tool; aborting the signal takes them away again. */
 export async function registerVoiceTools(ctx: ModelContext, get: Getter, signal: AbortSignal) {
-  const tools = [scoresTool, summaryTool, showGameTool, followTool, standingsTool, favoriteTool, leaguesTool, screenTool].map((make) => make(get));
+  const tools = [scoresTool, summaryTool, goodGamesTool, showGameTool, followTool, standingsTool, favoriteTool, leaguesTool, screenTool].map((make) => make(get));
   await Promise.all(tools.map((t) => safeRegister(ctx, t, signal)));
 }

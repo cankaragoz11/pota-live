@@ -193,6 +193,10 @@ body,
   color: var(--uit-color-icon-accent);
 }
 
+.game-card-status .game-card-good {
+  color: var(--uit-color-icon-accent);
+}
+
 /* Game: team identity under each crest. */
 .team-head {
   display: flex;

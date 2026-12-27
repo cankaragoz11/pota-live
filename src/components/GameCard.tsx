@@ -5,6 +5,7 @@ import { Crest } from './Crest';
 import { useNavigate } from 'react-router-dom';
 import { formatPointInTime, sidesOf, statusText, teamLabel, teamName, versusWord, type Game } from '../domain';
 import { useDomain } from '../DomainContext';
+import { goodGame } from '../goodGame';
 import { hasFavoriteTeam, useFavorites } from '../favorites';
 
 type SideKey = 'home' | 'away';
@@ -20,6 +21,7 @@ export function GameCard({ game }: { game: Game }) {
   const followed = isFollowed(game);
   const starred = hasFavoriteTeam(useFavorites(), game);
   const live = game.status === 'live';
+  const good = goodGame(game) > 0;
   const scheduled = game.status === 'scheduled';
   const hasScore = live || game.status === 'final';
   const h = game.home.score ?? 0;
@@ -29,7 +31,7 @@ export function GameCard({ game }: { game: Game }) {
   const status = scheduled ? (game.timeTbd ? 'TBD' : formatPointInTime(game.start)) : statusText(game);
   const [first, second] = sidesOf(game);
   const said = (s: SideKey) => `${teamLabel(game[s])}${hasScore ? ` ${game[s].score ?? 0}` : ''}`;
-  const label = `${said(first)} ${versusWord(game)} ${said(second)}, ${status}`;
+  const label = `${said(first)} ${versusWord(game)} ${said(second)}, ${status}${good ? ', good game' : ''}`;
 
   const line = (s: SideKey) => (
     <div className="game-card-team">
@@ -75,6 +77,11 @@ export function GameCard({ game }: { game: Game }) {
           ) : (
             <TextView as="span" textStyle={TextStyle.META1_EMPHASIZED} textColor={scheduled ? TextColor.PRIMARY : TextColor.SECONDARY}>
               {status}
+            </TextView>
+          )}
+          {good && (
+            <TextView as="span" textStyle={TextStyle.META2_EMPHASIZED} className="game-card-good">
+              Good one
             </TextView>
           )}
           {(followed || starred) && (
