@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Good games are marked:** finals decided by a few points, in overtime or after a comeback say *Good one* next to the result. About one NBA game in four gets it.
+- **"Hey Meta, which game should I watch?"** names the best finished games of the last two days without telling the score or the winner.
+
 ## 0.8.0 (2026-12-25)
 
 - **Runs and comebacks, spoken:** in a game you follow, the glasses tell you when a team scores ten or more points in a row and when a team that was fifteen or more down ties the game or takes the lead. A short note shows the score as well.
