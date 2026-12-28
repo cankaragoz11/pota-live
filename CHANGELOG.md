@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-28)
 
 - **Good games are marked:** finals decided by a few points, in overtime or after a comeback say *Good one* next to the result. About one NBA game in four gets it.
 - **"Hey Meta, which game should I watch?"** names the best finished games of the last two days without telling the score or the winner.
