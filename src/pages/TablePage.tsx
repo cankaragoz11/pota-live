@@ -1,5 +1,6 @@
 import {
   Container,
+  ListItem,
   Page,
   SubNavigationPager,
   TextColor,
@@ -11,7 +12,7 @@ import compassFilled from '@wearables-ui-toolkit/icons/svg/compass__filled.svg';
 import compassNeedleFilled from '@wearables-ui-toolkit/icons/svg/compassneedle__filled.svg';
 import { useState } from 'react';
 import { Crest } from '../components/Crest';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { FormDots } from '../components/FormDots';
 import { StateView } from '../components/StateView';
 import { clubName, leagueShort, ordinal } from '../domain';
@@ -33,12 +34,16 @@ const tabWord = (name: string | undefined, i: number) =>
 
 const TAB_ICONS = [compassFilled, compassNeedleFilled];
 
+/** More groups than this don't fit the tab pill; they become a list to pick from. */
+const MAX_TABS = 4;
+
 export function TablePage() {
   const { leagueId = '' } = useParams();
   const remote = useStandings(leagueId);
   const groups = (remote.data ?? []).filter((g) => g.rows.length > 0);
   const header = leagueShort(leagueId);
   const [tab, setTab] = useState(0);
+  const [params] = useSearchParams();
 
   if (groups.length === 0) {
     return (
@@ -60,6 +65,20 @@ export function TablePage() {
     );
   }
 
+  // College leagues have about 30 conferences: a list first, then the table of the one picked.
+  if (groups.length > MAX_TABS) {
+    const picked = groups.find((g) => g.name === params.get('group'));
+    return (
+      <Page headerText={header} headerMetadata={groups[0].season} enableSystemBarInset={false}>
+        {picked ? (
+          <GroupTable leagueId={leagueId} group={{ ...picked, season: undefined }} label={`${picked.name} standings`} title={picked.name} />
+        ) : (
+          <GroupList leagueId={leagueId} groups={groups} label={`${header} conferences`} />
+        )}
+      </Page>
+    );
+  }
+
   // Conferences (NBA East / West): one tab each, each tab its own list.
   return (
     <SubNavigationPager
@@ -73,6 +92,27 @@ export function TablePage() {
         <GroupTable key={g.name ?? i} leagueId={leagueId} group={g} label={g.name ?? `${header} group ${i + 1}`} title={g.name} />
       ))}
     </SubNavigationPager>
+  );
+}
+
+function GroupList({ leagueId, groups, label }: { leagueId: string; groups: StandingGroup[]; label: string }) {
+  const navigate = useNavigate();
+  return (
+    <VerticalList insetForHeader ariaLabel={label}>
+      {groups.map((g, i) => {
+        const first = g.rows[0];
+        return (
+          <ListItem
+            key={g.name ?? i}
+            title={(g.name ?? `Group ${i + 1}`).replace(/ Conference$/, '')}
+            subtitle={`First: ${clubName(first.team)} ${first.w}–${first.l}`}
+            avatarSrc={first.team.logo}
+            avatarAlt=""
+            onClick={() => navigate(`/table/${leagueId}?group=${encodeURIComponent(g.name ?? '')}`)}
+          />
+        );
+      })}
+    </VerticalList>
   );
 }
 
