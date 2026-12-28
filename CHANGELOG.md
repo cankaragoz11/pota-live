@@ -4,6 +4,8 @@
 
 - **Good games are marked:** finals decided by a few points, in overtime or after a comeback say *Good one* next to the result. About one NBA game in four gets it.
 - **"Hey Meta, which game should I watch?"** names the best finished games of the last two days without telling the score or the winner.
+- **College tables show real records:** every NCAA team stood at 0–0, because the feed repeats its numbers for home, road and conference games and the app read the last set. The conferences are now a list to pick from; before, 32 tabs ran off the screen.
+- **On a phone** team names in the game list are no longer cut to a few letters, and *Good one* stays on one line everywhere.
 
 ## 0.8.0 (2026-12-25)
 
