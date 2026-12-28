@@ -30,7 +30,7 @@ const signed = (n: number | undefined) => (n === undefined ? '–' : n > 0 ? `+$
 
 /** "Eastern Conference" -> "East"; one word fits a pager tab. */
 const tabWord = (name: string | undefined, i: number) =>
-  (name ?? '').split(/\s+/)[0]?.replace(/ern$/i, '') || `Group ${i + 1}`;
+  (name ?? '').replace(/^Group /, '').split(/\s+/)[0]?.replace(/ern$/i, '') || `Group ${i + 1}`;
 
 const TAB_ICONS = [compassFilled, compassNeedleFilled];
 
