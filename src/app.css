@@ -195,6 +195,8 @@ body,
 
 .game-card-status .game-card-good {
   color: var(--uit-color-icon-accent);
+  text-align: end;
+  white-space: nowrap;
 }
 
 /* Game: team identity under each crest. */
@@ -827,4 +829,34 @@ body,
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* On a phone (the glasses are 600 px wide) smaller text keeps the names whole. */
+@media (max-width: 480px) {
+  .game-card-body {
+    grid-template-columns: minmax(0, 1fr) 76px;
+    gap: var(--uit-spacing-small);
+    padding-inline: var(--uit-spacing-small);
+  }
+
+  .game-card-team {
+    gap: var(--uit-spacing-small);
+  }
+
+  .game-card .game-card-name {
+    font-size: 18px;
+  }
+
+  .game-card .game-card-score {
+    font-size: 21px;
+  }
+
+  .game-card-status {
+    padding-inline-start: 0;
+    text-align: end;
+  }
+
+  .game-card .game-card-status span {
+    font-size: 15px;
+  }
 }
